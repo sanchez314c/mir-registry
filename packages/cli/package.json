@@ -1,0 +1,37 @@
+{
+  "name": "@mir/cli",
+  "version": "0.1.0",
+  "description": "MIR - Model Incident Registry CLI. Report and track AI model incidents.",
+  "type": "module",
+  "bin": {
+    "mir": "dist/bin/mir.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx watch src/bin/mir.ts",
+    "start": "node dist/bin/mir.js",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@mir/shared": "workspace:*",
+    "chalk": "^5.3.0",
+    "commander": "^12.1.0",
+    "conf": "^13.0.0",
+    "inquirer": "^10.2.2",
+    "ora": "^8.1.1",
+    "undici": "^6.19.8",
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.5.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

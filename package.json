@@ -1,0 +1,23 @@
+{
+  "name": "mir-registry",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Model Incident Registry — CVE for AI model behavior",
+  "workspaces": [
+    "packages/shared",
+    "packages/api",
+    "packages/cli",
+    "packages/dashboard"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "test": "npm run test --workspaces --if-present",
+    "dev:api": "npm run dev -w packages/api",
+    "dev:dashboard": "npm run dev -w packages/dashboard",
+    "lint": "npm run lint --workspaces --if-present"
+  },
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

@@ -1,0 +1,69 @@
+version: "3.9"
+
+services:
+  # ── PostgreSQL 16 with pgvector ─────────────────────────────────────────────
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: mir-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: mir
+      POSTGRES_USER: mir
+      POSTGRES_PASSWORD: mir
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mir -d mir"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # ── Redis 7 ─────────────────────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: mir-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── API Server (optional — for full-stack local dev) ─────────────────────────
+  api:
+    build:
+      context: .
+      dockerfile: packages/api/Dockerfile
+    container_name: mir-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://mir:mir@postgres:5432/mir
+      REDIS_URL: redis://redis:6379
+      PORT: 3100
+      NODE_ENV: production
+      JWT_SECRET: ${JWT_SECRET:-change-me-minimum-32-characters-long-random}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3000}
+    ports:
+      - "3100:3100"
+    profiles:
+      - full  # Only starts with: docker compose --profile full up
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
